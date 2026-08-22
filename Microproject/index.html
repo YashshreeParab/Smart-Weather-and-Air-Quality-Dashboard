@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Smart Weather & Air Quality Dashboard</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/react-router-dom@5.3.4/umd/react-router-dom.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ color:#172554;
+ min-height:100vh;
+ background:
+ radial-gradient(circle at 10% 20%,#fff 0,transparent 25%),
+ radial-gradient(circle at 90% 10%,#bfdbfe 0,transparent 25%),
+ linear-gradient(135deg,#dbeafe,#ede9fe,#f5f3ff);
+}
+
+header{
+ text-align:center;
+ padding:18px;
+ background:linear-gradient(135deg,#bfdbfe,#c7d2fe,#ddd6fe);
+ border-top:4px solid #4f46e5;
+ box-shadow:0 5px 20px #0002;
+}
+
+header h1{margin:0;font-size:30px}
+header p{margin:6px;color:#475569}
+
+.navbar{
+ background:linear-gradient(
+  90deg,
+  #11103d,
+  #312e81,
+  #4f46e5,
+  #312e81,
+  #11103d
+ )!important;
+}
+
+.nav-link{
+ color:#fff!important;
+ padding:14px 16px!important;
+}
+
+.nav-link:hover{
+ background:#ffffff20;
+ border-radius:8px;
+}
+
+.page{
+ max-width:1100px;
+ margin:auto;
+ padding:30px 15px 50px;
+}
+
+.page h2{margin-bottom:20px}
+
+.card{
+ border:0;
+ border-radius:18px;
+ padding:22px;
+ background:linear-gradient(135deg,#fff,#eef2ff,#e0e7ff);
+ box-shadow:0 8px 25px #312e811c;
+ transition:.25s;
+}
+
+.card:hover{
+ transform:translateY(-5px);
+ box-shadow:0 14px 35px #312e8135;
+}
+
+.location{
+ background:linear-gradient(135deg,#fff,#dbeafe,#e0e7ff);
+}
+.weather{
+ background:linear-gradient(
+  135deg,
+  #60a5fa,
+  #93c5fd,
+  #c4b5fd
+ );
+}
+.air-card{
+ background:linear-gradient(
+  135deg,
+  #fef3c7,
+  #fde68a,
+  #fed7aa
+ );
+}
+.overview-card{
+ background:linear-gradient(
+  135deg,
+  #bfdbfe 0%,
+  #c7d2fe 35%,
+  #ddd6fe 70%,
+  #fbcfe8 100%
+ );
+}
+.health-card{
+ background:linear-gradient(
+  135deg,
+  #dcfce7,
+  #bbf7d0,
+  #bfdbfe
+ );
+}
+.climate{
+ background:linear-gradient(
+  135deg,
+  #dbeafe,
+  #ddd6fe,
+  #f5d0fe
+ );
+}
+
+.forecast{
+ height:100%;
+ min-height:180px;
+ padding:18px 10px;
+ text-align:center;
+ border-radius:14px;
+ border:1px solid #c7d2fe;
+ background:linear-gradient(
+  135deg,
+  #eff6ff,
+  #dbeafe,
+  #ede9fe
+ );
+ transition:.25s;
+}
+
+.forecast:hover{
+ transform:translateY(-5px);
+ background:linear-gradient(
+  135deg,
+  #dbeafe,
+  #c7d2fe,
+  #ddd6fe
+ );
+}
+
+.temp{
+ font-size:48px;
+ font-weight:bold;
+}
+
+.aqi{
+ font-size:50px;
+ font-weight:bold;
+ color:#d97706;
+}
+
+.icon{
+ font-size:38px;
+ margin:10px;
+}
+
+.info{
+ display:flex;
+ justify-content:space-between;
+ padding:11px 0;
+ border-bottom:1px solid #cbd5e1;
+}
+
+.recommend{
+ padding:12px;
+ margin:8px 0;
+ border-left:4px solid #4f46e5;
+ border-radius:8px;
+ background:linear-gradient(
+  90deg,
+  #eef2ff,
+  #e0e7ff,
+  #ede9fe
+ );
+}
+
+.health-box{
+ padding:15px;
+ border-left:5px solid #16a34a;
+ border-radius:10px;
+ background:linear-gradient(
+  135deg,
+  #dcfce7,
+  #d1fae5,
+  #ecfdf5
+ );
+}
+
+.refresh{
+ border:0;
+ border-radius:10px;
+ padding:10px 18px;
+ color:#fff;
+ font-weight:bold;
+ background:linear-gradient(
+  135deg,
+  #4f46e5,
+  #6366f1,
+  #7c3aed
+ );
+}
+
+.refresh:hover{
+ background:#3730a3;
+}
+
+.loading{
+ color:#4f46e5;
+ font-weight:bold;
+}
+
+.error{
+ padding:12px;
+ border-radius:8px;
+ color:#b91c1c;
+ background:#fee2e2;
+ border-left:5px solid #dc2626;
+}
+
+.chart{
+ height:320px;
+ padding:10px;
+}
+
+footer{
+ padding:18px;
+ text-align:center;
+ color:#fff;
+ background:linear-gradient(
+  90deg,
+  #11103d,
+  #312e81,
+  #11103d
+ );
+}
+
+.form-select{
+ border:2px solid #c7d2fe;
+ border-radius:10px;
+}
+
+.form-select:focus{
+ border-color:#6366f1;
+ box-shadow:0 0 0 3px #6366f133;
+}
+
+@media(max-width:768px){
+ header h1{font-size:23px}
+ .page{padding-top:20px}
+ .temp{font-size:40px}
+ .aqi{font-size:42px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🌤️ Smart Weather & Air Quality Dashboard</h1>
+
+<p>
+SDG 3 – Good Health & Well-being |
+SDG 11 – Sustainable Cities |
+SDG 13 – Climate Action
+</p>
+</header>
+
+<div id="root"></div>
+
+<footer>
+Smart Weather & Air Quality Dashboard | Web Technology-II
+</footer>
+
+<script type="text/babel">
+
+const{
+ HashRouter,
+ Switch,
+ Route,
+ Link
+}=ReactRouterDOM;
+const locations={
+
+ Mumbai:{
+  name:"Mumbai, Maharashtra",
+  lat:19.076,
+  lon:72.8777,
+  climate:"Tropical",
+  desc:"Mumbai has a tropical climate with hot and humid conditions and heavy monsoon rainfall."
+ },
+
+ Ahmedabad:{
+  name:"Ahmedabad, Gujarat",
+  lat:23.0225,
+  lon:72.5714,
+  climate:"Semi-Arid",
+  desc:"Ahmedabad has hot summers and a comparatively dry climate."
+ },
+
+ Delhi:{
+  name:"Delhi",
+  lat:28.6139,
+  lon:77.209,
+  climate:"Humid Subtropical",
+  desc:"Delhi experiences hot summers, cool winters and seasonal rainfall."
+ },
+
+ Bengaluru:{
+  name:"Bengaluru, Karnataka",
+  lat:12.9716,
+  lon:77.5946,
+  climate:"Tropical Savanna",
+  desc:"Bengaluru has moderate temperatures and seasonal rainfall."
+ },
+
+ Kolkata:{
+  name:"Kolkata, West Bengal",
+  lat:22.5726,
+  lon:88.3639,
+  climate:"Tropical Wet and Dry",
+  desc:"Kolkata has hot humid summers and heavy monsoon rainfall."
+ }
+
+};
+function useWeather(){
+
+ const[city,setCity]=React.useState(
+  localStorage.getItem("city")||"Mumbai"
+ );
+
+ const[weather,setWeather]=React.useState(null);
+ const[air,setAir]=React.useState(null);
+ const[loading,setLoading]=React.useState(false);
+ const[error,setError]=React.useState("");
+
+ const fetchData=async()=>{
+
+  try{
+
+   setLoading(true);
+   setError("");
+
+   const c=locations[city];
+
+   const weatherURL=
+   `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto`;
+
+   const airURL=
+   `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.lat}&longitude=${c.lon}&current=pm2_5,pm10,nitrogen_dioxide,carbon_monoxide,sulphur_dioxide,us_aqi&timezone=auto`;
+
+   const[wr,ar]=await Promise.all([
+    fetch(weatherURL),
+    fetch(airURL)
+   ]);
+
+   if(!wr.ok||!ar.ok)
+    throw Error();
+
+   setWeather(await wr.json());
+   setAir(await ar.json());
+
+   localStorage.setItem("city",city);
+
+  }catch(e){
+
+   setError(
+    "Unable to load live data. Please check your internet connection."
+   );
+
+  }finally{
+
+   setLoading(false);
+
+  }
+ };
+
+ React.useEffect(()=>{
+  fetchData();
+ },[city]);
+
+ return{
+  city,
+  setCity,
+  weather,
+  air,
+  loading,
+  error,
+  refresh:fetchData
+ };
+
+}
+const WeatherContext=React.createContext();
+function Nav(){
+
+ return(
+
+  <nav className="navbar navbar-expand-lg navbar-dark">
+
+   <div className="container">
+
+    <Link className="navbar-brand" to="/">
+     🌤️ Smart Dashboard
+    </Link>
+
+    <button
+     className="navbar-toggler"
+     data-bs-toggle="collapse"
+     data-bs-target="#nav"
+    >
+     <span className="navbar-toggler-icon"></span>
+    </button>
+
+    <div
+     className="collapse navbar-collapse"
+     id="nav"
+    >
+
+     <div className="navbar-nav ms-auto">
+
+      <Link className="nav-link" to="/">
+       Home
+      </Link>
+
+      <Link className="nav-link" to="/weather">
+       Weather
+      </Link>
+
+      <Link className="nav-link" to="/air">
+       Air Quality
+      </Link>
+
+      <Link className="nav-link" to="/health">
+       Health
+      </Link>
+
+      <Link className="nav-link" to="/climate">
+       Climate
+      </Link>
+
+     </div>
+
+    </div>
+
+   </div>
+
+  </nav>
+
+ );
+
+}
+function Location(){
+
+ const{
+  city,
+  setCity
+ }=React.useContext(WeatherContext);
+
+ return(
+
+  <div className="card location mb-4">
+
+   <label className="fw-bold">
+    📍 Select Location
+   </label>
+
+   <select
+    className="form-select mt-2"
+    value={city}
+    onChange={e=>setCity(e.target.value)}
+   >
+
+    {Object.keys(locations).map(x=>
+
+     <option key={x} value={x}>
+      {x}
+     </option>
+
+    )}
+
+   </select>
+
+   <small className="text-secondary mt-2">
+    Selected location is automatically saved.
+   </small>
+
+  </div>
+
+ );
+
+}
+function status(aqi){
+
+ if(aqi==null)
+  return"Loading";
+
+ if(aqi<=50)
+  return"Good";
+
+ if(aqi<=100)
+  return"Moderate";
+
+ if(aqi<=150)
+  return"Unhealthy";
+
+ return"Poor";
+}
+function Home(){
+
+ const{
+  city,
+  weather,
+  air,
+  loading,
+  error,
+  refresh
+ }=React.useContext(WeatherContext);
+
+ const c=locations[city];
+
+ return(
+
+  <div className="page">
+
+   <h2>
+    1. Home / Dashboard
+   </h2>
+
+   <Location/>
+
+   <div className="d-flex justify-content-between mb-3">
+
+    {loading&&
+     <p className="loading">
+      ⏳ Loading...
+     </p>
+    }
+
+    <button
+     className="refresh ms-auto"
+     onClick={refresh}
+    >
+     🔄 Refresh
+    </button>
+
+   </div>
+
+   {error&&
+    <p className="error">
+     {error}
+    </p>
+   }
+
+   <div className="row g-4">
+    <div className="col-lg-4">
+
+     <div className="card weather text-center">
+
+      <h3>
+       🌤️ Current Weather
+      </h3>
+
+      <div className="icon">
+       🌤️
+      </div>
+
+      <div className="temp">
+       {weather?.current?.temperature_2m??"--"}°C
+      </div>
+
+      <p>
+       {c.climate} Climate
+      </p>
+
+      <div className="info">
+       <span>💧 Humidity</span>
+       <b>
+        {weather?.current?.relative_humidity_2m??"--"}%
+       </b>
+      </div>
+
+      <div className="info">
+       <span>💨 Wind</span>
+       <b>
+        {weather?.current?.wind_speed_10m??"--"} km/h
+       </b>
+      </div>
+
+     </div>
+
+    </div>
+    <div className="col-lg-4">
+
+     <div className="card air-card text-center">
+
+      <h3>
+       🌫️ Air Quality
+      </h3>
+
+      <div className="aqi">
+       {air?.current?.us_aqi??"--"}
+      </div>
+
+      <span className="badge bg-warning text-dark">
+       {status(air?.current?.us_aqi)}
+      </span>
+
+      <div className="info mt-3">
+       <span>PM2.5</span>
+       <b>
+        {air?.current?.pm2_5??"--"} µg/m³
+       </b>
+      </div>
+
+      <div className="info">
+       <span>PM10</span>
+       <b>
+        {air?.current?.pm10??"--"} µg/m³
+       </b>
+      </div>
+
+     </div>
+
+    </div>
+    <div className="col-lg-4">
+
+     <div className="card overview-card">
+
+      <h3>
+       📊 Today's Overview
+      </h3>
+
+      <div className="info">
+       <span>🌡 Temperature</span>
+
+       <b>
+        {weather?.current?.temperature_2m??"--"}°C
+       </b>
+      </div>
+
+      <div className="info">
+       <span>🌫 Air Quality</span>
+
+       <b>
+        {status(air?.current?.us_aqi)}
+       </b>
+      </div>
+
+      <div className="info">
+       <span>💧 Humidity</span>
+
+       <b>
+        {weather?.current?.relative_humidity_2m??"--"}%
+       </b>
+      </div>
+
+      <div className="info">
+       <span>🌍 Climate</span>
+
+       <b>
+        {c.climate}
+       </b>
+      </div>
+
+     </div>
+
+    </div>
+
+   </div>
+   <div className="card mt-4">
+
+    <h3>
+     💡 Quick Health Recommendations
+    </h3>
+
+    <div className="recommend">
+     💧 Stay hydrated.
+    </div>
+
+    <div className="recommend">
+     🕶️ Use sun protection.
+    </div>
+
+    <div className="recommend">
+     😷 Avoid prolonged outdoor exposure when AQI is high.
+    </div>
+
+   </div>
+
+  </div>
+
+ );
+
+}
+function Weather(){
+
+ const{
+  weather,
+  city,
+  refresh,
+  loading
+ }=React.useContext(WeatherContext);
+
+ const days=weather?.daily;
+
+ return(
+
+  <div className="page">
+
+   <h2>
+    2. Weather Forecast
+   </h2>
+
+   <Location/>
+
+   <div className="text-end mb-3">
+
+    <button
+     className="refresh"
+     onClick={refresh}
+    >
+     🔄 Refresh Forecast
+    </button>
+
+   </div>
+
+   {loading&&
+    <p className="loading">
+     ⏳ Loading forecast...
+    </p>
+   }
+
+   <div className="card">
+
+    <h3>
+     🌤️ 5-Day Weather Forecast
+    </h3>
+
+    <div className="row g-3 mt-2">
+
+     {[0,1,2,3,4].map(i=>
+
+      <div
+       className="col-12 col-sm-6 col-lg"
+       key={i}
+      >
+
+       <div className="forecast">
+
+        <b>
+         Day {i+1}
+        </b>
+
+        <div className="icon">
+         ☀️
+        </div>
+
+        <h3>
+         {days?.temperature_2m_max?.[i]??"--"}°C
+        </h3>
+
+        <p>
+         Minimum:
+         {days?.temperature_2m_min?.[i]??"--"}°C
+        </p>
+
+       </div>
+
+      </div>
+
+     )}
+
+    </div>
+
+   </div>
+
+   <div className="card mt-4">
+
+    <h3>
+     🌡️ Weather Information
+    </h3>
+
+    <p>
+     Forecast data is retrieved dynamically from the Open-Meteo REST API.
+    </p>
+
+    <div className="info">
+     <span>📍 Location</span>
+     <b>{locations[city].name}</b>
+    </div>
+
+    <div className="info">
+     <span>🌤 Climate</span>
+     <b>{locations[city].climate}</b>
+    </div>
+
+   </div>
+
+  </div>
+
+ );
+
+}
+function Air(){
+
+ const{air}=React.useContext(WeatherContext);
+
+ return(
+
+  <div className="page">
+
+   <h2>
+    3. Air Quality
+   </h2>
+
+   <Location/>
+
+   <div className="row g-4">
+
+    <div className="col-md-6">
+
+     <div className="card air-card text-center">
+
+      <h3>
+       🌫️ AQI
+      </h3>
+
+      <div className="aqi">
+       {air?.current?.us_aqi??"--"}
+      </div>
+
+      <h5>
+       {status(air?.current?.us_aqi)}
+      </h5>
+
+     </div>
+
+    </div>
+
+    <div className="col-md-6">
+
+     <div className="card">
+
+      <h3>
+       🧪 Pollutants
+      </h3>
+
+      <div className="info">
+       <span>PM2.5</span>
+       <b>
+        {air?.current?.pm2_5??"--"} µg/m³
+       </b>
+      </div>
+
+      <div className="info">
+       <span>PM10</span>
+       <b>
+        {air?.current?.pm10??"--"} µg/m³
+       </b>
+      </div>
+
+      <div className="info">
+       <span>NO₂</span>
+       <b>
+        {air?.current?.nitrogen_dioxide??"--"} µg/m³
+       </b>
+      </div>
+
+      <div className="info">
+       <span>CO</span>
+       <b>
+        {air?.current?.carbon_monoxide??"--"} µg/m³
+       </b>
+      </div>
+
+     </div>
+
+    </div>
+
+   </div>
+
+   <div className="card mt-4">
+
+    <h3>
+     🩺 Air Quality Advice
+    </h3>
+
+    <div className="recommend">
+     😷 Use a mask when pollution is high.
+    </div>
+
+    <div className="recommend">
+     🏠 Sensitive people should limit outdoor exposure.
+    </div>
+
+    <div className="recommend">
+     🌳 Protect green spaces and reduce pollution.
+    </div>
+
+   </div>
+
+  </div>
+
+ );
+
+}
+function Health(){
+
+ const{
+  weather,
+  air
+ }=React.useContext(WeatherContext);
+
+ const aqi=air?.current?.us_aqi;
+
+ const safe=aqi==null||aqi<=100;
+
+ return(
+
+  <div className="page">
+
+   <h2>
+    4. Health & Safety
+   </h2>
+
+   <Location/>
+
+   <div className="row g-4">
+
+    <div className="col-md-4">
+
+     <div className="card health-card text-center">
+
+      <h3>
+       😊 Health Status
+      </h3>
+
+      <div style={{fontSize:"65px"}}>
+       {safe?"😊":"😷"}
+      </div>
+
+      <h4
+       className={
+        safe?"text-success":"text-danger"
+       }
+      >
+       {
+        safe
+        ?"Good for Outdoor Activities"
+        :"Take Outdoor Precautions"
+       }
+      </h4>
+
+      <p>
+       Guidance is based on current environmental conditions.
+      </p>
+
+     </div>
+
+    </div>
+
+    <div className="col-md-4">
+
+     <div className="card">
+
+      <h3>
+       💡 Recommendations
+      </h3>
+
+      <div className="recommend">
+       💧 Stay hydrated.
+      </div>
+
+      <div className="recommend">
+       🕶️ Use sun protection.
+      </div>
+
+      <div className="recommend">
+       👕 Wear suitable clothes.
+      </div>
+
+      <div className="recommend">
+       😷 Avoid polluted areas.
+      </div>
+
+     </div>
+
+    </div>
+
+    <div className="col-md-4">
+
+     <div className="card">
+
+      <h3>
+       📊 Conditions
+      </h3>
+
+      <div className="info">
+       <span>Temperature</span>
+       <b>
+        {weather?.current?.temperature_2m??"--"}°C
+       </b>
+      </div>
+
+      <div className="info">
+       <span>Humidity</span>
+       <b>
+        {weather?.current?.relative_humidity_2m??"--"}%
+       </b>
+      </div>
+
+      <div className="info">
+       <span>AQI</span>
+       <b>{aqi??"--"}</b>
+      </div>
+
+     </div>
+
+    </div>
+
+   </div>
+
+   <div className="card mt-4">
+
+    <h3>
+     🛡️ Safety Guidelines
+    </h3>
+
+    <div className="health-box">
+
+     <b>
+      Healthy Living Tip:
+     </b>
+
+     <p className="mb-0 mt-2">
+      Monitor temperature and air quality before outdoor activities.
+      Stay hydrated and avoid outdoor exposure when pollution is high.
+     </p>
+
+    </div>
+
+   </div>
+
+  </div>
+
+ );
+
+}
+function ChartBox(){
+
+ const ref=React.useRef(null);
+
+ React.useEffect(()=>{
+
+  const chart=new Chart(
+   ref.current,
+   {
+    type:"bar",
+
+    data:{
+     labels:[
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun"
+     ],
+
+     datasets:[{
+      label:"Average Temperature °C",
+
+      data:[
+       28,
+       30,
+       32,
+       34,
+       37,
+       34
+      ],
+
+      backgroundColor:[
+       "#60a5fa",
+       "#818cf8",
+       "#a78bfa",
+       "#c084fc",
+       "#f472b6",
+       "#fb7185"
+      ],
+
+      borderRadius:8
+     }]
+    },
+
+    options:{
+     responsive:true,
+     maintainAspectRatio:false
+    }
+   }
+  );
+
+  return()=>{
+   chart.destroy();
+  };
+
+ },[]);
+
+ return(
+  <div className="chart">
+   <canvas ref={ref}></canvas>
+  </div>
+ );
+
+}
+function Climate(){
+
+ const{city}=React.useContext(WeatherContext);
+
+ const c=locations[city];
+
+ return(
+
+  <div className="page">
+
+   <h2>
+    5. Climate Insights
+   </h2>
+
+   <Location/>
+
+   <div className="card climate">
+
+    <h3>
+     🌍 Climate of {c.name}
+    </h3>
+
+    <div className="info">
+     <span>Climate Type</span>
+     <b>{c.climate}</b>
+    </div>
+
+    <p className="mt-3">
+     {c.desc}
+    </p>
+
+   </div>
+
+   <div className="card mt-4">
+
+    <h3>
+     📊 Temperature Trend
+    </h3>
+
+    <ChartBox/>
+
+   </div>
+
+   <div className="row g-4 mt-1">
+
+    <div className="col-md-6">
+
+     <div className="card">
+
+      <h3>
+       🌱 Environmental Impact
+      </h3>
+
+      <div className="info">
+       <span>🌳 Trees Equivalent</span>
+       <b>5 Trees</b>
+      </div>
+
+      <div className="info">
+       <span>♻️ Clean Air Days</span>
+       <b>18 Days</b>
+      </div>
+
+      <div className="info">
+       <span>🌍 CO₂ Saved</span>
+       <b>120 kg</b>
+      </div>
+
+     </div>
+
+    </div>
+
+    <div className="col-md-6">
+
+     <div className="card">
+
+      <h3>
+       ♻️ Sustainable Tips
+      </h3>
+
+      <div className="recommend">
+       🚍 Use public transport.
+      </div>
+
+      <div className="recommend">
+       ♻️ Reduce, Reuse and Recycle.
+      </div>
+
+      <div className="recommend">
+       💡 Save electricity.
+      </div>
+
+      <div className="recommend">
+       🌳 Plant more trees.
+      </div>
+
+     </div>
+
+    </div>
+
+   </div>
+
+  </div>
+
+ );
+
+}
+function App(){
+
+ const data=useWeather();
+
+ return(
+
+  <WeatherContext.Provider value={data}>
+
+   <HashRouter>
+
+    <Nav/>
+
+    <Switch>
+
+     <Route
+      exact
+      path="/"
+      component={Home}
+     />
+
+     <Route
+      path="/weather"
+      component={Weather}
+     />
+
+     <Route
+      path="/air"
+      component={Air}
+     />
+
+     <Route
+      path="/health"
+      component={Health}
+     />
+
+     <Route
+      path="/climate"
+      component={Climate}
+     />
+
+    </Switch>
+
+   </HashRouter>
+
+  </WeatherContext.Provider>
+
+ );
+
+}
+ReactDOM.createRoot(
+ document.getElementById("root")
+).render(
+ <App/>
+);
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
